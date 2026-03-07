@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>clinIQ | Operations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-theme.css">
+</head>
+<body>
+<script src="auth.js"></script>
+<script>ensureAuth();</script>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between mb-4">
+    <h3>Operations</h3>
+    <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <input class="form-control mb-3" id="patient" placeholder="Patient Name">
+    <input class="form-control mb-3" id="procedure" placeholder="Procedure">
+    <select class="form-select mb-3" id="status">
+      <option>Scheduled</option>
+      <option>Ongoing</option>
+      <option>Completed</option>
+    </select>
+    <select class="form-select mb-3" id="doctor"><option>Select Doctor</option></select>
+    <select class="form-select mb-3" id="nurse"><option>Select Nurse</option></select>
+    <button class="btn btn-primary" onclick="add()">Add Operation</button>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-4"><div class="card p-3"><h6>Scheduled</h6><ul id="scheduled" class="list-group"></ul></div></div>
+    <div class="col-md-4"><div class="card p-3"><h6>Ongoing</h6><ul id="ongoing" class="list-group"></ul></div></div>
+    <div class="col-md-4"><div class="card p-3"><h6>Completed</h6><ul id="completed" class="list-group"></ul></div></div>
+  </div>
+</div>
+
+<script>
+  let ops = [];
+
+  function render() {
+    scheduled.innerHTML = "";
+    ongoing.innerHTML = "";
+    completed.innerHTML = "";
+
+    ops.forEach(o => {
+      const li = `<li class="list-group-item"><strong>${o.patient}</strong><br><small>${o.procedure}</small><br><small class="text-secondary">Dr: ${o.doctor} | Nurse: ${o.nurse}</small></li>`;
+      if (o.status === "Scheduled") scheduled.innerHTML += li;
+      if (o.status === "Ongoing") ongoing.innerHTML += li;
+      if (o.status === "Completed") completed.innerHTML += li;
+    });
+  }
+
+  async function loadStaff() {
+    const [dRes, nRes] = await Promise.all([
+      fetch("/api/doctors", { headers: { Authorization: getAuthHeaders().Authorization } }),
+      fetch("/api/nursing-staff", { headers: { Authorization: getAuthHeaders().Authorization } })
+    ]);
+
+    if (dRes.ok) {
+      const doctors = await dRes.json();
+      doctor.innerHTML = "<option>Select Doctor</option>";
+      doctors.forEach(d => {
+        doctor.innerHTML += `<option>${d.name}</option>`;
+      });
+    }
+
+    if (nRes.ok) {
+      const nurses = await nRes.json();
+      nurse.innerHTML = "<option>Select Nurse</option>";
+      nurses.forEach(n => {
+        nurse.innerHTML += `<option>${n.name}</option>`;
+      });
+    }
+  }
+
+  async function add() {
+    const response = await fetch("/api/operations", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        patient: patient.value,
+        procedure: procedure.value,
+        status: status.value,
+        doctor: doctor.value,
+        nurse: nurse.value
+      })
+    });
+
+    if (response.ok) {
+      await loadOperations();
+      patient.value = "";
+      procedure.value = "";
+      status.value = "Scheduled";
+    }
+  }
+
+  async function loadOperations() {
+    const response = await fetch("/api/operations", {
+      headers: { Authorization: getAuthHeaders().Authorization }
+    });
+
+    if (!response.ok) return;
+    ops = await response.json();
+    render();
+  }
+
+  loadStaff();
+  loadOperations();
+</script>
+</body>
+</html>

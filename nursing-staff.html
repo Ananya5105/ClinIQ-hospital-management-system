@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>clinIQ | Nursing Staff</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-theme.css">
+</head>
+<body>
+<script src="auth.js"></script>
+<script>ensureAuth();</script>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between mb-4">
+    <h3>Nursing Staff Availability</h3>
+    <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <input class="form-control mb-3" id="nurseName" placeholder="Staff Name">
+    <select class="form-select mb-3" id="shift">
+      <option>Day Shift</option>
+      <option>Night Shift</option>
+      <option>Off Duty</option>
+    </select>
+    <select class="form-select mb-3" id="status">
+      <option>Available</option>
+      <option>On Duty</option>
+      <option>Unavailable</option>
+    </select>
+    <button class="btn btn-primary" onclick="addNurse()">Add Staff</button>
+  </div>
+
+  <div class="card p-4">
+    <ul class="list-group" id="nurseList"></ul>
+  </div>
+</div>
+
+<script>
+  let nurses = [];
+
+  async function addNurse() {
+    const payload = {
+      name: nurseName.value,
+      shift: shift.value,
+      status: status.value
+    };
+
+    const response = await fetch("/api/nursing-staff", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      await loadNurses();
+      nurseName.value = "";
+      shift.value = "Day Shift";
+      status.value = "Available";
+    }
+  }
+
+  function render() {
+    nurseList.innerHTML = "";
+    nurses.forEach(n => {
+      nurseList.innerHTML += `<li class="list-group-item"><strong>${n.name}</strong><br><small class="text-secondary">${n.shift} • ${n.status}</small></li>`;
+    });
+  }
+
+  async function loadNurses() {
+    const response = await fetch("/api/nursing-staff", {
+      headers: { Authorization: getAuthHeaders().Authorization }
+    });
+
+    if (!response.ok) return;
+    nurses = await response.json();
+    render();
+  }
+
+  loadNurses();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>clinIQ | Appointments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-theme.css">
+</head>
+<body>
+<script src="auth.js"></script>
+<script>ensureAuth();</script>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between mb-4">
+    <h3>Appointments & Admissions</h3>
+    <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card p-4">
+    <input class="form-control mb-3" id="name" placeholder="Patient Name">
+    <select class="form-select mb-3" id="type">
+      <option>Appointment</option>
+      <option>Admitted</option>
+    </select>
+    <button class="btn btn-primary" onclick="add()">Add</button>
+    <ul class="list-group mt-4" id="list"></ul>
+  </div>
+</div>
+
+<script>
+  let entries = [];
+
+  async function add() {
+    const response = await fetch("/api/appointments", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ name: name.value, type: type.value })
+    });
+
+    if (response.ok) {
+      await load();
+      name.value = "";
+      type.value = "Appointment";
+    }
+  }
+
+  function render() {
+    list.innerHTML = "";
+    entries.forEach(e => {
+      list.innerHTML += `<li class="list-group-item">${e.name} (${e.type})</li>`;
+    });
+  }
+
+  async function load() {
+    const response = await fetch("/api/appointments", {
+      headers: { Authorization: getAuthHeaders().Authorization }
+    });
+
+    if (!response.ok) {
+      return;
+    }
+
+    entries = await response.json();
+    render();
+  }
+
+  load();
+</script>
+</body>
+</html>
