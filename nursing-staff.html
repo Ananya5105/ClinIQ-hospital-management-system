@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-5">
   <div class="d-flex justify-content-between mb-4">
@@ -42,10 +43,17 @@
   let nurses = [];
 
   async function addNurse() {
+    const nameEl = document.getElementById("nurseName");
+    const shiftEl = document.getElementById("shift");
+    const statusEl = document.getElementById("status");
+
+    const name = nameEl.value.trim();
+    if (!name) return alert("Staff Name is required");
+
     const payload = {
-      name: nurseName.value,
-      shift: shift.value,
-      status: status.value
+      name: name,
+      shift: shiftEl.value,
+      status: statusEl.value
     };
 
     const response = await fetch("/api/nursing-staff", {
@@ -56,22 +64,29 @@
 
     if (response.ok) {
       await loadNurses();
-      nurseName.value = "";
-      shift.value = "Day Shift";
-      status.value = "Available";
+      nameEl.value = "";
+      shiftEl.value = "Day Shift";
+      statusEl.value = "Available";
+    } else {
+      alert("Failed to add staff");
     }
   }
 
   function render() {
-    nurseList.innerHTML = "";
+    const list = document.getElementById("nurseList");
+    list.innerHTML = "";
     nurses.forEach(n => {
-      nurseList.innerHTML += `<li class="list-group-item"><strong>${n.name}</strong><br><small class="text-secondary">${n.shift} • ${n.status}</small></li>`;
+      list.innerHTML += `
+        <li class="list-group-item">
+          <strong>${n.name}</strong><br>
+          <small class="text-secondary">${n.shift} • ${n.status}</small>
+        </li>`;
     });
   }
 
   async function loadNurses() {
     const response = await fetch("/api/nursing-staff", {
-      headers: { Authorization: getAuthHeaders().Authorization }
+      headers: getAuthHeaders()
     });
 
     if (!response.ok) return;

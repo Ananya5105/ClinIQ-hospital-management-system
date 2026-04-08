@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-5">
   <div class="d-flex justify-content-between mb-5">
@@ -18,18 +19,39 @@
     <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
   </div>
 
-  <div class="row g-4">
-    <div class="col-md-4"><a href="patient-profile-form.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Patient Profile</h4><p class="text-secondary mt-2">Core patient details</p></div></a></div>
-    <div class="col-md-4"><a href="basic-medical-info.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Basic Medical Info</h4><p class="text-secondary mt-2">Vitals & conditions</p></div></a></div>
-    <div class="col-md-4"><a href="clinical-timeline.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Clinical Timeline</h4><p class="text-secondary mt-2">Visits & diagnosis</p></div></a></div>
-    <div class="col-md-4"><a href="appointments-admissions.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Appointments</h4><p class="text-secondary mt-2">Admissions & schedule</p></div></a></div>
-    <div class="col-md-4"><a href="operations.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Operations</h4><p class="text-secondary mt-2">OT workflow</p></div></a></div>
-    <div class="col-md-4"><a href="doctors.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Doctors</h4><p class="text-secondary mt-2">Speciality & availability</p></div></a></div>
-    <div class="col-md-4"><a href="nursing-staff.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Nursing Staff</h4><p class="text-secondary mt-2">Shifts & duty status</p></div></a></div>
-    <div class="col-md-4"><a href="lab-tests.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Lab Tests</h4><p class="text-secondary mt-2">Test status & workflow</p></div></a></div>
-    <div class="col-md-4"><a href="reports.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Reports</h4><p class="text-secondary mt-2">Patient medical reports</p></div></a></div>
-    <div class="col-md-4"><a href="lab-technicians.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Lab Technicians</h4><p class="text-secondary mt-2">Staff & availability</p></div></a></div>
+  <div class="row g-4" id="dashboard-cards">
+    <!-- Dynamically rendered based on role -->
   </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const role = localStorage.getItem("role");
+    const container = document.getElementById("dashboard-cards");
+    
+    if (role === "patient") {
+      container.innerHTML = `
+        <div class="col-md-4"><a href="patient-profile-form.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>My Profile</h4><p class="text-secondary mt-2">View details</p></div></a></div>
+        <div class="col-md-4"><a href="basic-medical-info.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>My Medical Info</h4><p class="text-secondary mt-2">Vitals & conditions</p></div></a></div>
+        <div class="col-md-4"><a href="clinical-timeline.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>My Timeline</h4><p class="text-secondary mt-2">Visits & diagnosis</p></div></a></div>
+        <div class="col-md-4"><a href="appointments-admissions.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>My Appointments</h4><p class="text-secondary mt-2">Schedule visits</p></div></a></div>
+        <div class="col-md-4"><a href="reports.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>My Reports</h4><p class="text-secondary mt-2">View test results</p></div></a></div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="col-md-4"><a href="patient-profile-form.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Patient Profile</h4><p class="text-secondary mt-2">Core patient details</p></div></a></div>
+        <div class="col-md-4"><a href="basic-medical-info.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Basic Medical Info</h4><p class="text-secondary mt-2">Vitals & conditions</p></div></a></div>
+        <div class="col-md-4"><a href="clinical-timeline.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Clinical Timeline</h4><p class="text-secondary mt-2">Visits & diagnosis</p></div></a></div>
+        <div class="col-md-4"><a href="appointments-admissions.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Appointments</h4><p class="text-secondary mt-2">Admissions & schedule</p></div></a></div>
+        <div class="col-md-4"><a href="operations.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Operations</h4><p class="text-secondary mt-2">OT workflow</p></div></a></div>
+        <div class="col-md-4"><a href="doctors.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Doctors</h4><p class="text-secondary mt-2">Speciality & availability</p></div></a></div>
+        <div class="col-md-4"><a href="nursing-staff.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Nursing Staff</h4><p class="text-secondary mt-2">Shifts & duty status</p></div></a></div>
+        <div class="col-md-4"><a href="lab-tests.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Lab Tests</h4><p class="text-secondary mt-2">Test status & workflow</p></div></a></div>
+        <div class="col-md-4"><a href="reports.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Reports</h4><p class="text-secondary mt-2">Patient medical reports</p></div></a></div>
+        <div class="col-md-4"><a href="lab-technicians.html" class="text-decoration-none"><div class="card p-4 text-center"><h4>Lab Technicians</h4><p class="text-secondary mt-2">Staff & availability</p></div></a></div>
+      `;
+    }
+  });
+</script>
 </body>
 </html>

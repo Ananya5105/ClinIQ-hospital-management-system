@@ -1,11 +1,14 @@
 function ensureAuth() {
-  if (!sessionStorage.getItem("loggedIn") || !sessionStorage.getItem("authToken")) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
     window.location.replace("login.html");
   }
 }
 
 function getAuthHeaders() {
-  const token = sessionStorage.getItem("authToken");
+  const token = localStorage.getItem("token");
+
   return {
     "Content-Type": "application/json",
     "Authorization": `Bearer ${token}`
@@ -13,6 +16,7 @@ function getAuthHeaders() {
 }
 
 function logout() {
-  sessionStorage.clear();
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
   window.location.replace("login.html");
 }

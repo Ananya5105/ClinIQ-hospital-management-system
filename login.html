@@ -17,30 +17,49 @@
     <input id="password" type="password" class="form-control mb-3" placeholder="Password">
 
     <button class="btn btn-primary w-100" onclick="login()">Login</button>
+    <div class="text-center mt-3">
+      <small class="text-secondary">Don't have an account? <a href="register.html" class="text-primary text-decoration-none">Register here</a></small>
+    </div>
     <div id="error" class="text-danger text-center mt-2"></div>
   </div>
 
-  <script>
-    async function login() {
-      try {
-        const response = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: username.value, password: password.value })
-        });
+<script>
+async function login() {
 
-        if (!response.ok) {
-          throw new Error("invalid");
-        }
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
 
-        const data = await response.json();
-        sessionStorage.setItem("loggedIn", "1");
-        sessionStorage.setItem("authToken", data.token);
-        window.location.replace("index.html");
-      } catch (_err) {
-        error.innerText = "Invalid credentials";
-      }
-    }
-  </script>
+  console.log("Sending:", username, password);
+
+  try {
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+    console.log("Server response:", data);
+
+   if (!data.token) throw new Error();
+
+localStorage.setItem("token", data.token);
+if (data.role) {
+  localStorage.setItem("role", data.role);
+} else {
+  localStorage.setItem("role", "admin"); // Fallback
+}
+
+console.log("Redirecting now");
+
+window.location.href = "/index.html";
+
+
+  } catch (err) {
+    document.getElementById("error").innerText = "Invalid credentials";
+  }
+}
+</script>
+
 </body>
 </html>

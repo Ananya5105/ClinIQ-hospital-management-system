@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-5">
   <div class="d-flex justify-content-between mb-4">
@@ -32,64 +33,81 @@
 </div>
 
 <script>
-  let reports = [];
+const reportListEl = document.getElementById("reportList");
+const linkedTestEl = document.getElementById("linkedTest");
 
-  async function populateTests() {
-    const response = await fetch("/api/lab-tests", {
-      headers: { Authorization: getAuthHeaders().Authorization }
-    });
+let reports = [];
 
-    if (!response.ok) return;
+async function populateTests() {
+  try {
+    const res = await fetch("/api/lab-tests", { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error("Failed to load lab tests");
 
-    const tests = await response.json();
-    linkedTest.innerHTML = "<option>Select Lab Test</option>";
+    const tests = await res.json();
+    linkedTestEl.innerHTML = "<option>Select Lab Test</option>";
     tests.forEach(t => {
-      linkedTest.innerHTML += `<option>${t.patient} - ${t.test}</option>`;
+      linkedTestEl.innerHTML += `<option value="${t.patient} - ${t.test}">${t.patient} - ${t.test}</option>`;
     });
+  } catch (err) {
+    console.error(err);
   }
+}
 
-  async function addReport() {
-    const payload = {
-      patient: patient.value,
-      report: report.value,
-      date: date.value,
-      test: linkedTest.value
-    };
+async function addReport() {
+  const payload = {
+    patient: patient.value.trim(),
+    report: report.value.trim(),
+    date: date.value,
+    test: linkedTestEl.value !== "Select Lab Test" ? linkedTestEl.value : null
+  };
 
-    const response = await fetch("/api/reports", {
+  try {
+    const res = await fetch("/api/reports", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify(payload)
     });
+    if (!res.ok) throw new Error("Failed to save report");
 
-    if (response.ok) {
-      await loadReports();
-      patient.value = "";
-      report.value = "";
-      date.value = "";
-      linkedTest.value = "Select Lab Test";
-    }
+    // Reset form and reload
+    patient.value = "";
+    report.value = "";
+    date.value = "";
+    linkedTestEl.value = "Select Lab Test";
+
+    await loadReports();
+  } catch (err) {
+    console.error(err);
   }
+}
 
-  function render() {
-    reportList.innerHTML = "";
-    reports.forEach(r => {
-      reportList.innerHTML += `<li class="list-group-item"><strong>${r.patient}</strong><br><small>${r.report} • ${r.date}</small><br><small class="text-secondary">Linked Test: ${r.test || "-"}</small></li>`;
-    });
+function renderReports() {
+  reportListEl.innerHTML = "";
+  reports.forEach(r => {
+    reportListEl.innerHTML += `
+      <li class="list-group-item">
+        <strong>${r.patient}</strong><br>
+        <small>${r.report} • ${r.date}</small><br>
+        <small class="text-secondary">Linked Test: ${r.test || "-"}</small>
+      </li>`;
+  });
+}
+
+async function loadReports() {
+  try {
+    const res = await fetch("/api/reports", { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error("Failed to load reports");
+
+    reports = await res.json();
+    renderReports();
+  } catch (err) {
+    console.error(err);
   }
+}
 
-  async function loadReports() {
-    const response = await fetch("/api/reports", {
-      headers: { Authorization: getAuthHeaders().Authorization }
-    });
-
-    if (!response.ok) return;
-    reports = await response.json();
-    render();
-  }
-
-  populateTests();
-  loadReports();
+// Initial load
+populateTests();
+loadReports();
 </script>
 </body>
 </html>

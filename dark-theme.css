@@ -1,14 +1,20 @@
 /* ====== GLOBAL ====== */
 body {
   background: radial-gradient(circle at top, #0b1a2d, #05080f);
-  color: #e6f1ff;
+  color: #f5f7f9;
   font-family: "Inter", system-ui, sans-serif;
 }
 
 /* ====== HEADINGS ====== */
 h1, h2, h3, h4 {
-  color: #7dd3fc;
+  color: #f5f5f6;
   font-weight: 600;
+}
+
+/* ====== LABELS ====== */
+label {
+  color: #e6f1ff;
+  font-weight: 500;
 }
 
 /* ====== CARDS ====== */
@@ -21,6 +27,9 @@ h1, h2, h3, h4 {
     inset 0 0 20px rgba(2, 132, 199, 0.08);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.card * {
+  color: #ffffff;
+}
 
 .card:hover {
   transform: translateY(-4px);
@@ -30,25 +39,39 @@ h1, h2, h3, h4 {
 }
 
 /* ====== INPUTS ====== */
+input,
+textarea,
+select,
 .form-control,
-.form-select,
-textarea {
-  background: #020617;
+.form-select {
+  background: #020617 !important;
+  color: #ffffff !important;
   border: 1px solid rgba(125, 211, 252, 0.25);
-  color: #e6f1ff;
   border-radius: 10px;
 }
 
-.form-control::placeholder {
-  color: #94a3b8;
+/* placeholder text */
+input::placeholder,
+textarea::placeholder {
+  color: #cbd5e1 !important;
 }
 
+/* dropdown text */
+select option {
+  background: #020617;
+  color: #ffffff;
+}
+
+/* focus state */
+input:focus,
+textarea:focus,
+select:focus,
 .form-control:focus,
 .form-select:focus {
-  background: #020617;
+  background: #020617 !important;
+  color: #ffffff !important;
   border-color: #38bdf8;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-  color: #e6f1ff;
 }
 
 /* ====== BUTTONS ====== */
@@ -57,20 +80,17 @@ textarea {
   border: none;
   border-radius: 12px;
   box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+  color: #fff;
 }
 
 .btn-primary:hover {
   box-shadow: 0 0 20px rgba(14, 165, 233, 0.7);
 }
 
-.btn-outline-danger {
-  border-radius: 10px;
-}
-
 /* ====== LIST GROUP ====== */
 .list-group-item {
   background: rgba(2, 6, 23, 0.9);
-  color: #e6f1ff;
+  color: #f5f7f9;
   border: 1px solid rgba(125, 211, 252, 0.15);
 }
 
@@ -83,16 +103,18 @@ a:hover {
   color: #38bdf8;
 }
 
-/* ====== PRE / JSON OUTPUT ====== */
+/* ====== JSON / OUTPUT ====== */
 pre {
   background: #020617;
-  color: #7dd3fc;
+  color: #f5f7f9;
   border-radius: 12px;
   border: 1px solid rgba(125, 211, 252, 0.25);
+  padding: 1rem;
 }
+
+/* ====== SECTION TITLES ====== */
 .section-title {
   color: #38bdf8;
   letter-spacing: 0.5px;
   font-weight: 500;
 }
-

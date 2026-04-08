@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-5">
   <div class="d-flex justify-content-between mb-4">
@@ -39,10 +40,12 @@
 
   async function addDoctor() {
     const payload = {
-      name: docName.value,
-      speciality: speciality.value,
-      availability: availability.value
+      name: document.getElementById("docName").value.trim(),
+      speciality: document.getElementById("speciality").value.trim(),
+      availability: document.getElementById("availability").value
     };
+
+    if (!payload.name || !payload.speciality) return alert("Name and speciality are required");
 
     const response = await fetch("/api/doctors", {
       method: "POST",
@@ -52,22 +55,29 @@
 
     if (response.ok) {
       await loadDoctors();
-      docName.value = "";
-      speciality.value = "";
-      availability.value = "Available";
+      document.getElementById("docName").value = "";
+      document.getElementById("speciality").value = "";
+      document.getElementById("availability").value = "Available";
+    } else {
+      alert("Failed to add doctor");
     }
   }
 
   function render() {
-    doctorList.innerHTML = "";
+    const list = document.getElementById("doctorList");
+    list.innerHTML = "";
     doctors.forEach(d => {
-      doctorList.innerHTML += `<li class="list-group-item"><strong>${d.name}</strong> - ${d.speciality}<br><small class="text-secondary">${d.availability}</small></li>`;
+      list.innerHTML += `
+        <li class="list-group-item">
+          <strong>${d.name}</strong> - ${d.speciality}<br>
+          <small class="text-secondary">${d.availability}</small>
+        </li>`;
     });
   }
 
   async function loadDoctors() {
     const response = await fetch("/api/doctors", {
-      headers: { Authorization: getAuthHeaders().Authorization }
+      headers: getAuthHeaders()
     });
 
     if (!response.ok) return;

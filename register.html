@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>clinIQ | Register</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="dark-theme.css">
+</head>
+<body class="d-flex justify-content-center align-items-center" style="min-height:100vh;">
+  <div class="card p-4" style="width:360px;">
+    <h3 class="text-center">clinIQ</h3>
+    <p class="text-center text-secondary mb-4">Patient Registration</p>
+
+    <input id="name" class="form-control mb-3" placeholder="Full Name">
+    <input id="username" class="form-control mb-3" placeholder="Username">
+    <input id="password" type="password" class="form-control mb-3" placeholder="Password">
+
+    <button class="btn btn-primary w-100" onclick="register()">Create Account</button>
+    <div class="text-center mt-3">
+      <small class="text-secondary">Already have an account? <a href="login.html" class="text-primary text-decoration-none">Log in</a></small>
+    </div>
+    <div id="error" class="text-danger text-center mt-2"></div>
+  </div>
+
+<script>
+async function register() {
+  const name = document.getElementById("name").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!name || !username || !password) {
+    document.getElementById("error").innerText = "All fields are required";
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, username, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      window.location.href = "/login.html";
+    } else {
+      document.getElementById("error").innerText = data.error || "Registration failed";
+    }
+
+  } catch (err) {
+    document.getElementById("error").innerText = "An error occurred";
+  }
+}
+</script>
+</body>
+</html>

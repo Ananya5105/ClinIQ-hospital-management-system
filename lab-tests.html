@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-5">
   <div class="d-flex justify-content-between mb-4">
@@ -30,7 +31,7 @@
   </div>
 
   <div class="card p-4">
-    <ul class="list-group" id="list"></ul>
+    <ul class="list-group" id="testList"></ul>
   </div>
 </div>
 
@@ -38,30 +39,51 @@
   let tests = [];
 
   async function addTest() {
+    const patientEl = document.getElementById("patient");
+    const testEl = document.getElementById("test");
+    const statusEl = document.getElementById("status");
+
+    const patientName = patientEl.value.trim();
+    const testName = testEl.value.trim();
+    if (!patientName || !testName) return alert("Patient and Test names are required");
+
+    const payload = {
+      patient: patientName,
+      test: testName,
+      status: statusEl.value
+    };
+
     const response = await fetch("/api/lab-tests", {
       method: "POST",
       headers: getAuthHeaders(),
-      body: JSON.stringify({ patient: patient.value, test: test.value, status: status.value })
+      body: JSON.stringify(payload)
     });
 
     if (response.ok) {
       await loadTests();
-      patient.value = "";
-      test.value = "";
-      status.value = "Scheduled";
+      patientEl.value = "";
+      testEl.value = "";
+      statusEl.value = "Scheduled";
+    } else {
+      alert("Failed to add lab test");
     }
   }
 
   function render() {
+    const list = document.getElementById("testList");
     list.innerHTML = "";
     tests.forEach(t => {
-      list.innerHTML += `<li class="list-group-item"><strong>${t.patient}</strong><br><small class="text-secondary">${t.test} • ${t.status}</small></li>`;
+      list.innerHTML += `
+        <li class="list-group-item">
+          <strong>${t.patient}</strong><br>
+          <small class="text-secondary">${t.test} • ${t.status}</small>
+        </li>`;
     });
   }
 
   async function loadTests() {
     const response = await fetch("/api/lab-tests", {
-      headers: { Authorization: getAuthHeaders().Authorization }
+      headers: getAuthHeaders()
     });
 
     if (!response.ok) return;

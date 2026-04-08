@@ -7,10 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="dark-theme.css">
+  <script src="auth.js"></script>
+  <script>ensureAuth();</script>
 </head>
 <body>
-<script src="auth.js"></script>
-<script>ensureAuth();</script>
+
 
 <div class="container my-4">
   <div class="d-flex justify-content-between mb-4">
@@ -18,6 +19,7 @@
     <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
   </div>
 
+  <!-- Basic Info -->
   <div class="card mb-4"><div class="card-body">
     <div class="fw-semibold mb-2">Basic Information</div>
     <div class="row g-3">
@@ -28,12 +30,14 @@
     </div>
   </div></div>
 
+  <!-- Medical History -->
   <div class="card mb-4"><div class="card-body">
     <div class="fw-semibold mb-2">Medical History</div>
     <label class="form-label">Existing Conditions (comma separated)</label>
     <input type="text" id="conditions" class="form-control">
   </div></div>
 
+  <!-- Medication -->
   <div class="card mb-4"><div class="card-body">
     <div class="fw-semibold mb-2">Current Medication</div>
     <div class="row g-3">
@@ -43,6 +47,7 @@
     </div>
   </div></div>
 
+  <!-- Test Result -->
   <div class="card mb-4"><div class="card-body">
     <div class="fw-semibold mb-2">Recent Test Result</div>
     <div class="row g-3">
@@ -61,50 +66,48 @@
 </div>
 
 <script>
-  async function savePatient() {
-    const patient = {
-      name: document.getElementById("name").value,
-      age: document.getElementById("age").value,
-      gender: document.getElementById("gender").value,
-      bloodGroup: document.getElementById("blood").value,
-      conditions: document.getElementById("conditions").value.split(",").map(c => c.trim()).filter(Boolean),
-      medication: {
-        name: document.getElementById("medName").value,
-        dose: document.getElementById("medDose").value,
-        duration: document.getElementById("medDuration").value
-      },
-      test: {
-        name: document.getElementById("testName").value,
-        value: document.getElementById("testValue").value,
-        date: document.getElementById("testDate").value
-      }
-    };
+const output = document.getElementById("output");
 
-    const response = await fetch("/api/patient-profile", {
+async function savePatient() {
+  const patient = {
+    name: name.value.trim(),
+    age: age.value,
+    gender: gender.value,
+    bloodGroup: blood.value.trim(),
+    conditions: conditions.value.split(",").map(c => c.trim()).filter(Boolean),
+    medication: {
+      name: medName.value.trim(),
+      dose: medDose.value.trim(),
+      duration: medDuration.value.trim()
+    },
+    test: {
+      name: testName.value.trim(),
+      value: testValue.value.trim(),
+      date: testDate.value
+    }
+  };
+
+  try {
+    const res = await fetch("/api/patient-profile", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify(patient)
     });
 
-    if (!response.ok) {
-      output.innerText = "Failed to save profile.";
-      return;
-    }
+    if (!res.ok) throw new Error("Failed to save profile");
 
     output.innerText = JSON.stringify(patient, null, 2);
+  } catch (err) {
+    output.innerText = err.message;
   }
+}
 
-  async function loadLatest() {
-    const response = await fetch("/api/patient-profile/latest", {
-      headers: { Authorization: getAuthHeaders().Authorization }
-    });
+async function loadLatest() {
+  try {
+    const res = await fetch("/api/patient-profile/latest", { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error("Failed to load profile");
 
-    if (!response.ok) {
-      output.innerText = "Failed to load profile.";
-      return;
-    }
-
-    const patient = await response.json();
+    const patient = await res.json();
     if (!patient) return;
 
     name.value = patient.name || "";
@@ -120,9 +123,12 @@
     testDate.value = patient.test?.date || "";
 
     output.innerText = JSON.stringify(patient, null, 2);
+  } catch (err) {
+    output.innerText = err.message;
   }
+}
 
-  loadLatest();
+loadLatest();
 </script>
 </body>
 </html>
